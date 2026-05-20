@@ -1,6 +1,13 @@
 import tkinter
 from tkinter import simpledialog
 import random
+import sqlite3
+
+connection = sqlite3.connect("snake_database.db")
+cursor = connection.cursor()
+
+cursor.execute("""CREATE TABLE IF NOT EXISTS
+               scores(name TEXT PRIMARY KEY, high_score INTEGER DEFAULT 0)""")
 
 ROWS = 25
 COLS = 25
@@ -32,9 +39,13 @@ snakeCanvas.pack()
 snakeWindow.update()
 
 name = simpledialog.askstring("Input", "What is your name?", parent = snakeWindow)
+cursor.execute("""INSERT OR IGNORE INTO scores (name) VALUES (?)""", (name,))
+
+cursor.execute("""SELECT high_score FROM scores WHERE name = ?""", (name,))
+(high_score,) = cursor.fetchone()
 
 def draw():
-    global snake, food, snake_body, score, dead
+    global snake, food, snake_body, score, high_score, dead
     move()
     snakeCanvas.delete("all")
 
@@ -93,14 +104,21 @@ def move():
 
 
 def set_Direction(e):
-    global direction, dead
+    global direction, dead, score
 
     if (dead):
         if (e.keysym == "Return"):
+            if (score > high_score):
+                print("new score")
+                cursor.execute("""UPDATE scores SET high_score = ? WHERE name = ?""", (score, name))
             snakeWindow.destroy()
             return
         
         if (e.keysym == "space"):
+            if (score > high_score):
+                print("new score")
+                cursor.execute("""UPDATE scores SET high_score = ? WHERE name = ?""", (score, name))
+            connection.commit()
             reset()
         return
 
@@ -117,7 +135,10 @@ def set_Direction(e):
         direction = "LEFT"
 
 def reset():
-    global food, snake, direction, snake_body, score, dead
+    global food, snake, direction, snake_body, score, high_score, dead
+
+    cursor.execute("""SELECT high_score FROM scores WHERE name = ?""", (name,))
+    (high_score,) = cursor.fetchone()
 
     food = Tile(random.randint(0, COLS - 1) * TILE_SIZE, random.randint(0, ROWS - 1) * TILE_SIZE)
     snake = Tile(COLS//2 * TILE_SIZE, ROWS//2 * TILE_SIZE)
@@ -130,3 +151,4 @@ def reset():
 draw()
 snakeWindow.bind("<KeyPress>", set_Direction)
 snakeWindow.mainloop()
+connection.commit()
