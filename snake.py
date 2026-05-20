@@ -1,4 +1,5 @@
 import tkinter
+from tkinter import simpledialog
 import random
 
 ROWS = 25
@@ -18,6 +19,7 @@ snake = Tile(COLS//2 * TILE_SIZE, ROWS//2 * TILE_SIZE)
 direction = ""
 snake_body = []
 score = 0
+high_score = 0
 dead = False
 
 #Create Game Window
@@ -27,6 +29,9 @@ snakeWindow.resizable(False, False)
 
 snakeCanvas = tkinter.Canvas(snakeWindow, bg = "black", height = HEIGHT, width = WIDTH, highlightthickness = 0)
 snakeCanvas.pack()
+snakeWindow.update()
+
+name = simpledialog.askstring("Input", "What is your name?", parent = snakeWindow)
 
 def draw():
     global snake, food, snake_body, score, dead
@@ -41,7 +46,7 @@ def draw():
     if (dead):
         snakeCanvas.create_text(COLS/2 * TILE_SIZE, ROWS/2 * TILE_SIZE, font = "Arial 20", text = f"Game Over\nFinal Score: {score}\nPress space for new game or Enter to quit", fill = "white")
     else:
-        snakeCanvas.create_text(TILE_SIZE, TILE_SIZE, font = "Arial 10", text = f"Score: {score}", fill = "white")
+        snakeCanvas.create_text(TILE_SIZE * 2, TILE_SIZE, justify = "left", font = "Arial 10", text = f"{name}\nScore: {score}\nHigh Score: {high_score}", fill = "white")
 
     snakeWindow.after(50, draw)
 
